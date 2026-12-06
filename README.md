@@ -107,10 +107,9 @@ Here is a breakdown of the key i18n directories and files:
 ├── .github/
 │   └── workflows/          # GitHub Actions (CI, GitHub Pages deployment, merge conflict checks)
 ├── next.config.ts          # Alias-wrapped Next configuration
-├── public/                 # Static assets, robots.txt, assetlinks.json, llms.txt
+├── public/                 # Static assets, assetlinks.json, llms.txt
 │   ├── .well-known/
 │   ├── llms.txt
-│   ├── robots.txt
 │   └── brand/
 │       ├── Brand.md            # Official AOSSIE brand guidelines document
 │       └── icons/             
@@ -130,6 +129,7 @@ Here is a breakdown of the key i18n directories and files:
 │   │   └── hi.json             # Hindi translation dictionary
 │   ├── app/
 │   │   ├── page.tsx            # Root page redirecting to default locale (/en) for static export
+│   │   ├── robots.ts           # Statically generated crawler rules
 │   │   ├── sitemap.ts          # Statically generated localized sitemaps
 │   │   └── [locale]/           # Localized route group
 │   │       ├── layout.tsx      # Multi-lingual layout injecting client context & translations
@@ -332,8 +332,11 @@ When bootstrapping a new project from this starter repository, complete the foll
 
 ### 2. Domain Names & Search Engine Crawlers
 
-- **Sitemap Generator ([`src/app/sitemap.ts`](src/app/sitemap.ts))**: Replace the default fallback domain `https://project.aossie.org` with your project's production domain in the source code or set the `NEXT_PUBLIC_SITE_URL` environment variable at build time (e.g., in `.github/workflows/nextjs.yml` or build pipeline settings).
-- **Search Crawler Rules ([`public/robots.txt`](public/robots.txt))**: Replace the sitemap URL placeholder domain `TODO 'project.aossie.org'` with your actual production domain.
+Set `NEXT_PUBLIC_SITE_URL` at build time to the site's full public URL, for example
+`https://example.org` or `https://example.org/project` when hosted under a path.
+The sitemap, `robots.txt`, canonical links, social URLs, and structured data use
+this value. Without it, a local build still works and omits absolute crawl URLs
+instead of publishing a placeholder domain.
 
 ### 3. Branding Guidelines & Assets
 

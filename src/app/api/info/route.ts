@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
+import { getSiteUrl } from "@/config/site-url";
 
 export const dynamic = "force-static";
 
 export async function GET() {
-  const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://TODO:project.aossie.org";
-  const siteUrl = rawSiteUrl.replace(/\/$/, "");
+  const siteUrl = getSiteUrl() ?? "";
 
   return NextResponse.json({
     name: "TODO: Project Name (AOSSIE Webpage Starter)",
