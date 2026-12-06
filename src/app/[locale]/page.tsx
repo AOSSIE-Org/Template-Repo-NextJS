@@ -2,6 +2,7 @@ import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import ThemeToggle from "@/components/ThemeToggle";
+import { getSiteUrl } from "@/config/site-url";
 
 export default async function Home({
   params,
@@ -16,7 +17,8 @@ export default async function Home({
   const t = await getTranslations({ locale, namespace: "Home" });
 
   // Schema.org Structured Data
-  const jsonLd = {
+  const siteUrl = getSiteUrl();
+  const jsonLd = siteUrl ? {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": t("heading"),
@@ -24,20 +26,22 @@ export default async function Home({
     "publisher": {
       "@type": "Organization",
       "name": "TODO:AOSSIE",
-      "url": "https://TODO:project.aossie.org",
-      "logo": "https://TODO:project.aossie.org/brand/icons/aossie_logo.svg",
+      "url": siteUrl,
+      "logo": `${siteUrl}/brand/icons/aossie_logo.svg`,
     },
     "inLanguage": locale,
-  };
+  } : undefined;
 
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-background-primary text-foreground-primary font-sans transition-colors duration-200">
       {/* Schema.org JSON-LD Structured Data */}
-      <script
-        id="schema-jsonld"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      {jsonLd && (
+        <script
+          id="schema-jsonld"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
 
       <main className="flex w-full max-w-md flex-col items-center justify-center p-8 bg-background-secondary rounded-2xl border border-border-default shadow-card gap-6">
 

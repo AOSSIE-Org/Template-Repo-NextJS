@@ -8,6 +8,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { messagesMap, defaultMessages } from "@/i18n/messages";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { LenisProvider } from "@/components/providers/lenis-provider";
+import { getSiteUrl } from "@/config/site-url";
 import "./globals.css";
 
 const inter = Inter({
@@ -63,11 +64,9 @@ export default async function RootLayout({
   const messages = messagesMap[locale] || defaultMessages;
 
   // Schema.org structured data for AI agent discoverability
-  // Replace fallback domain 'https://TODO:project.aossie.org' with your target production domain.
-  const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://TODO:project.aossie.org";
-  const siteUrl = rawSiteUrl.replace(/\/$/, "");
+  const siteUrl = getSiteUrl();
 
-  const jsonLd = {
+  const jsonLd = siteUrl ? {
     "@context": "https://schema.org",
     "@graph": [
       {
@@ -91,7 +90,7 @@ export default async function RootLayout({
         },
       },
     ],
-  };
+  } : undefined;
 
   return (
     <html
@@ -99,12 +98,14 @@ export default async function RootLayout({
       className={`${inter.variable} ${devanagari.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      </head>
+      {jsonLd && (
+        <head>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          />
+        </head>
+      )}
       <body className="min-h-full flex flex-col bg-background text-foreground" suppressHydrationWarning>
         <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
           <ThemeProvider>

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { getSiteUrl } from '@/config/site-url';
 import { messagesMap, defaultMessages, Messages } from './messages';
+import { routing } from './routing';
 
 export async function generateLocaleMetadata(
   locale: string,
@@ -8,9 +10,8 @@ export async function generateLocaleMetadata(
   const messages = (messagesMap[locale] || defaultMessages) as Messages;
   const meta = messages[namespace] || defaultMessages.Home;
 
-  const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://TODO:project.aossie.org';
-  const siteUrl = rawSiteUrl.replace(/\/$/, '');
-  const localeUrl = `${siteUrl}/${locale}`;
+  const siteUrl = getSiteUrl();
+  const socialImage = siteUrl ? `${siteUrl}/brand/icons/aossie_logo.svg` : undefined;
 
   return {
     title: meta.metaTitle,
@@ -18,26 +19,23 @@ export async function generateLocaleMetadata(
     icons: {
       icon: '/brand/icons/favicon.ico',
     },
-    alternates: {
-      canonical: localeUrl,
-      languages: {
-        en: `${siteUrl}/en`,
-        hi: `${siteUrl}/hi`,
-      },
-    },
+    alternates: siteUrl ? {
+      canonical: `${siteUrl}/${locale}`,
+      languages: Object.fromEntries(routing.locales.map((language) => [language, `${siteUrl}/${language}`])),
+    } : undefined,
     openGraph: {
       title: meta.metaTitle,
       description: meta.metaDescription,
-      url: localeUrl,
+      url: siteUrl ? `${siteUrl}/${locale}` : undefined,
       siteName: 'AOSSIE',
-      images: [
+      images: socialImage ? [
         {
-          url: `${siteUrl}/brand/icons/aossie_logo.svg`,
+          url: socialImage,
           width: 500,
           height: 500,
           alt: 'AOSSIE Logo',
         },
-      ],
+      ] : undefined,
       locale: locale === 'en' ? 'en_US' : 'hi_IN',
       type: 'website',
     },
@@ -45,8 +43,7 @@ export async function generateLocaleMetadata(
       card: 'summary_large_image',
       title: meta.metaTitle,
       description: meta.metaDescription,
-      images: [`${siteUrl}/brand/icons/aossie_logo.svg`],
+      images: socialImage ? [socialImage] : undefined,
     },
   };
 }
-
